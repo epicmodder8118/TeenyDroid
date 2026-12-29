@@ -35,6 +35,7 @@ O pacote de instalação do TeenyDroid contém dois itens na raiz:
 TeenyDroid 1.0.0 Experimental/
 ├── NÃO TOQUE/
 └── Instalar TeenyDroid.sh
+(tá torto aaaa)
 - NÃO TOQUE/ contém os arquivos e componentes necessários ao funcionamento do TeenyDroid. Não renomeie, mova ou edite essa pasta separadamente.
 - Instalar TeenyDroid.sh é o instalador que deve ser executado.
 Mantenha os dois itens juntos, dentro da mesma pasta. O instalador localiza NÃO TOQUE/ automaticamente.
