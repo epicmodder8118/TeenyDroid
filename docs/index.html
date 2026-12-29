@@ -1,10 +1,544 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <title>TeenyDroid</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#dce2e8" />
+  <meta name="description" content="Um pequeno catálogo de figurinhas, esquadrões e lugares do universo de Teeny Titans." />
+  <title>Teeny Titans — Catálogo de Figurinhas</title>
+  <style>
+    :root {
+      --ink: #171b22;
+      --muted: #737b87;
+      --paper: #fbfcfd;
+      --soft: #f1f4f6;
+      --line: #e6eaee;
+      --red: #d95758;
+      --purple: #7963b5;
+      --green: #5b9a72;
+      --blue: #5786b5;
+      --orange: #d78b4a;
+      --radius: 28px;
+      --shadow: 0 26px 80px rgba(23, 35, 48, .13), 0 4px 16px rgba(23, 35, 48, .05);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        repeating-linear-gradient(90deg, rgba(49, 69, 86, .045) 0 2px, transparent 2px 13px),
+        linear-gradient(135deg, #d8e0e7 0%, #cbd5de 48%, #dfe5ea 100%);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.5;
+    }
+    button, input { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    a { color: inherit; }
+    button { color: inherit; }
+
+    .page-shell {
+      width: min(1240px, calc(100% - 34px));
+      margin: 26px auto;
+      padding: clamp(18px, 3vw, 38px);
+      border-radius: 34px;
+      background: var(--paper);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .site-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--line);
+    }
+    .wordmark { display: flex; align-items: center; gap: 11px; text-decoration: none; min-width: max-content; }
+    .mark {
+      width: 39px; height: 39px; display: grid; place-items: center;
+      border: 1.5px solid var(--ink); border-radius: 13px;
+      font-size: 20px; font-weight: 800; transform: rotate(-5deg);
+    }
+    .wordmark strong { display: block; font-size: 14px; letter-spacing: .13em; line-height: 1.1; }
+    .wordmark small { color: var(--muted); font-size: 10px; letter-spacing: .16em; text-transform: uppercase; }
+    .header-right { display: flex; align-items: center; justify-content: flex-end; gap: 17px; flex: 1; }
+    .main-nav { display: flex; align-items: center; gap: 20px; }
+    .main-nav a { color: #515965; text-decoration: none; font-size: 12px; font-weight: 650; transition: color .2s; }
+    .main-nav a:hover { color: var(--ink); }
+    .header-search { position: relative; width: min(205px, 24vw); }
+    .header-search span { position: absolute; top: 50%; left: 13px; transform: translateY(-50%); color: #89919b; }
+    .header-search input {
+      width: 100%; height: 39px; padding: 0 13px 0 36px;
+      border: 1px solid var(--line); border-radius: 999px; outline: none;
+      background: #f7f9fa; font-size: 12px; transition: border .2s, box-shadow .2s;
+    }
+    .header-search input:focus { border-color: #aeb8c3; box-shadow: 0 0 0 3px rgba(87, 134, 181, .12); }
+    .profile-dot { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; background: #edf0f3; font-size: 14px; }
+
+    .hero {
+      min-height: 390px; display: grid; grid-template-columns: 1.12fr .88fr;
+      align-items: center; gap: 30px; padding: clamp(44px, 7vw, 86px) 2px 70px;
+    }
+    .eyebrow { display: flex; align-items: center; gap: 9px; color: var(--muted); font-size: 10px; letter-spacing: .18em; font-weight: 750; text-transform: uppercase; }
+    .eyebrow::before { content: ""; width: 22px; height: 1px; background: var(--red); }
+    h1 { max-width: 650px; margin: 18px 0 19px; font-size: clamp(48px, 7vw, 88px); letter-spacing: -.075em; line-height: .93; font-weight: 800; }
+    h1 span { display: block; font-weight: 350; letter-spacing: -.07em; }
+    .hero-copy { max-width: 470px; margin: 0; color: #626b77; font-size: 14px; }
+    .hero-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 25px; }
+    .pill { display: inline-flex; align-items: center; gap: 7px; padding: 8px 13px; border: 1px solid var(--line); border-radius: 999px; background: white; font-size: 10px; font-weight: 750; letter-spacing: .05em; }
+    .pill-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+    .text-link { color: var(--ink); font-size: 11px; font-weight: 750; text-decoration: none; border-bottom: 1px solid #c6cdd4; padding-bottom: 3px; }
+    .hero-art { position: relative; min-height: 285px; display: grid; place-items: center; }
+    .hero-card {
+      position: relative; width: min(340px, 90%); aspect-ratio: 1.12 / 1;
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: 24px; border-radius: 25px; background: #eef2f4;
+      border: 1px solid #e6ebee; transform: rotate(3deg);
+    }
+    .hero-card::before, .hero-card::after { content: ""; position: absolute; border-radius: 50%; z-index: 0; }
+    .hero-card::before { width: 145px; height: 145px; right: 27px; top: 43px; background: rgba(217, 87, 88, .14); }
+    .hero-card::after { width: 90px; height: 90px; left: 33px; bottom: 48px; background: rgba(121, 99, 181, .13); }
+    .hero-card > * { position: relative; z-index: 1; }
+    .hero-card-top, .hero-card-bottom { display: flex; justify-content: space-between; align-items: center; color: #747d87; font-size: 10px; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
+    .hero-kaomoji { align-self: center; margin-top: 7px; font-size: clamp(46px, 6vw, 72px); font-weight: 800; letter-spacing: -.1em; }
+    .hero-sticker { position: absolute; display: grid; place-items: center; width: 67px; height: 67px; border-radius: 20px; background: white; box-shadow: 0 13px 35px rgba(20, 35, 48, .12); font-size: 28px; }
+    .sticker-one { top: 7px; right: 7%; transform: rotate(9deg); }
+    .sticker-two { bottom: 4px; left: 4%; transform: rotate(-9deg); }
+
+    .section { padding: 34px 0 61px; border-top: 1px solid var(--line); scroll-margin-top: 22px; }
+    .section-heading { display: flex; justify-content: space-between; align-items: end; gap: 20px; margin-bottom: 24px; }
+    .section-kicker { color: var(--muted); font-size: 9px; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; }
+    h2 { margin: 5px 0 0; font-size: clamp(26px, 4vw, 39px); letter-spacing: -.055em; line-height: 1.05; }
+    .section-heading p { max-width: 360px; margin: 0; color: var(--muted); font-size: 11px; }
+    .catalog-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+    .filters { display: flex; flex-wrap: wrap; gap: 6px; }
+    .filter-btn { border: 1px solid var(--line); border-radius: 999px; padding: 8px 13px; background: white; color: #6f7782; cursor: pointer; font-size: 10px; font-weight: 750; transition: .2s; }
+    .filter-btn:hover { border-color: #bbc4cd; color: var(--ink); }
+    .filter-btn.active { border-color: var(--ink); background: var(--ink); color: white; }
+    .catalog-count { color: var(--muted); font-size: 10px; }
+    .figure-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 13px; }
+    .figure-card {
+      position: relative; min-height: 205px; padding: 15px; overflow: hidden;
+      border: 1px solid var(--line); border-radius: 19px; background: white;
+      cursor: pointer; text-align: left; transition: transform .22s, box-shadow .22s, border-color .22s;
+    }
+    .figure-card:hover { transform: translateY(-5px); border-color: #d0d7de; box-shadow: 0 15px 30px rgba(30, 45, 60, .07); }
+    .figure-card:focus-visible, button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid rgba(87, 134, 181, .35); outline-offset: 3px; }
+    .figure-art { height: 104px; display: grid; place-items: center; border-radius: 13px; margin-bottom: 13px; font-size: 39px; font-weight: 800; letter-spacing: -.09em; }
+    .figure-top { display: flex; justify-content: space-between; gap: 8px; color: #87909b; font-size: 8px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+    .figure-name { margin: 5px 0 2px; font-size: 15px; font-weight: 800; letter-spacing: -.04em; }
+    .figure-sub { color: var(--muted); font-size: 10px; }
+    .rarity-dot { display: inline-block; width: 6px; height: 6px; margin-right: 5px; border-radius: 50%; vertical-align: 1px; background: var(--purple); }
+    .empty-state { grid-column: 1/-1; padding: 35px; border: 1px dashed #d6dde3; border-radius: 18px; color: var(--muted); text-align: center; font-size: 12px; }
+    .demo-note { margin-top: 14px; color: #8a929c; font-size: 10px; }
+
+    .squad-wrap { display: grid; grid-template-columns: 1fr .85fr; gap: 18px; }
+    .squad-board, .synergy-card { border: 1px solid var(--line); border-radius: 21px; background: #f8fafb; padding: 19px; }
+    .squad-slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .squad-slot { min-height: 143px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; border: 1px dashed #cbd3db; border-radius: 15px; color: #9099a3; background: rgba(255,255,255,.72); text-align: center; }
+    .squad-slot.filled { border-style: solid; border-color: #e1e6ea; color: var(--ink); background: white; }
+    .slot-emoji { font-size: 30px; }
+    .slot-name { font-size: 11px; font-weight: 800; }
+    .remove-slot { border: 0; padding: 3px 7px; background: transparent; color: #9a6262; cursor: pointer; font-size: 9px; }
+    .squad-hint { margin: 13px 0 0; color: var(--muted); font-size: 10px; }
+    .synergy-card { display: flex; flex-direction: column; justify-content: space-between; background: #f1f3f7; }
+    .synergy-label { color: #808995; font-size: 9px; font-weight: 800; letter-spacing: .15em; text-transform: uppercase; }
+    .synergy-card h3 { margin: 8px 0; font-size: 22px; letter-spacing: -.05em; }
+    .synergy-card p { margin: 0; color: #68717d; font-size: 11px; }
+    .synergy-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 18px; }
+    .mini-tag { padding: 6px 9px; border-radius: 999px; background: white; color: #65707c; font-size: 9px; font-weight: 750; }
+    .clear-squad { align-self: flex-start; margin-top: 15px; padding: 7px 0; border: 0; border-bottom: 1px solid #c6cdd5; background: transparent; cursor: pointer; font-size: 10px; font-weight: 750; }
+
+    .places-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; }
+    .place-card { display: flex; align-items: center; gap: 15px; padding: 17px; border: 1px solid var(--line); border-radius: 17px; background: white; }
+    .place-symbol { flex: 0 0 45px; width: 45px; height: 45px; display: grid; place-items: center; border-radius: 14px; background: #f0f3f5; font-size: 19px; }
+    .place-card h3 { margin: 0 0 3px; font-size: 13px; letter-spacing: -.02em; }
+    .place-card p { margin: 0; color: var(--muted); font-size: 10px; }
+    .place-type { margin-left: auto; color: #9199a2; font-size: 8px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; }
+
+    .about-strip { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 24px; border-radius: 20px; background: #f1f3f5; }
+    .about-strip h3 { margin: 0 0 5px; font-size: 17px; letter-spacing: -.04em; }
+    .about-strip p { max-width: 590px; margin: 0; color: var(--muted); font-size: 11px; }
+    .about-mark { color: #aeb7c0; font-size: 30px; white-space: nowrap; }
+    footer { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 23px 0 2px; color: #8a929c; font-size: 10px; }
+    footer a { text-decoration: none; border-bottom: 1px dotted #aab2bb; }
+
+    dialog { width: min(510px, calc(100% - 28px)); max-height: min(82vh, 720px); padding: 0; border: 1px solid #e3e8ec; border-radius: 23px; background: var(--paper); color: var(--ink); box-shadow: 0 25px 90px rgba(10, 20, 30, .28); }
+    dialog::backdrop { background: rgba(21, 30, 40, .42); backdrop-filter: blur(4px); }
+    .modal-inner { padding: 23px; }
+    .modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .modal-art { display: grid; place-items: center; height: 145px; margin: 17px 0; border-radius: 17px; font-size: 54px; }
+    .modal-close { width: 31px; height: 31px; border: 1px solid var(--line); border-radius: 50%; background: white; cursor: pointer; }
+    .modal-inner h3 { margin: 3px 0; font-size: 25px; letter-spacing: -.055em; }
+    .modal-muted { color: var(--muted); font-size: 11px; }
+    .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin: 15px 0; }
+    .detail-box { padding: 12px; border: 1px solid var(--line); border-radius: 13px; background: white; }
+    .detail-box small { display: block; margin-bottom: 5px; color: #8a929d; font-size: 8px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+    .detail-box strong { font-size: 11px; }
+    .skill-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+    .modal-action { width: 100%; margin-top: 17px; padding: 12px 15px; border: 0; border-radius: 12px; background: var(--ink); color: white; cursor: pointer; font-size: 11px; font-weight: 800; transition: opacity .2s; }
+    .modal-action:hover { opacity: .84; }
+
+    /* Easter egg: uma descida exageradamente longa, mas finita. */
+    .secret-section { margin-top: 12px; padding: 27px; border: 1px dashed #d8dfe5; border-radius: 20px; background: #fafbfc; text-align: center; }
+    .secret-section h2 { font-size: 21px; }
+    .secret-section p { color: var(--muted); font-size: 11px; }
+    .secret-start { margin-top: 9px; padding: 11px 17px; border: 1px solid #dce2e7; border-radius: 999px; background: white; cursor: pointer; font-size: 10px; font-weight: 800; transition: .2s; }
+    .secret-start:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(20,30,40,.08); }
+    #descent { display: none; margin-top: 25px; }
+    .descent-floor { min-height: 43vh; display: grid; place-items: center; margin: 8px 0; border: 1px solid #edf0f3; border-radius: 18px; background: linear-gradient(145deg, #f7f9fa, #eef2f5); color: #a0a8b1; }
+    .descent-floor span { text-align: center; font-size: 11px; letter-spacing: .1em; }
+    .descent-floor b { display: block; margin-bottom: 9px; color: #626d79; font-size: 17px; letter-spacing: -.04em; }
+    .secret-end { display: none; min-height: 55vh; place-items: center; padding: 25px; border-radius: 20px; background: #171b22; color: white; text-align: center; }
+    .secret-end h2 { font-size: clamp(24px, 5vw, 40px); }
+    .secret-end p { color: #b7c0ca; font-size: 12px; }
+    .secret-link { display: inline-block; margin-top: 13px; padding: 14px 20px; border: 1px solid rgba(255,255,255,.3); border-radius: 999px; color: white; background: rgba(255,255,255,.08); text-decoration: none; font-size: 12px; font-weight: 850; transition: .2s; }
+    .secret-link:hover { transform: scale(1.04); background: rgba(255,255,255,.15); }
+    .stop-descent { display: none; margin: 12px auto; border: 0; background: transparent; color: #8a929c; cursor: pointer; font-size: 10px; text-decoration: underline; }
+
+    @media (max-width: 900px) {
+      .main-nav { display: none; }
+      .hero { grid-template-columns: 1fr .75fr; }
+      .figure-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 650px) {
+      .page-shell { width: min(100% - 16px, 560px); margin: 8px auto; padding: 17px; border-radius: 23px; }
+      .site-header { gap: 10px; padding-bottom: 17px; }
+      .header-right { gap: 9px; }
+      .header-search { width: min(145px, 38vw); }
+      .profile-dot { display: none; }
+      .hero { grid-template-columns: 1fr; padding: 48px 0 43px; gap: 15px; }
+      .hero-art { min-height: 235px; }
+      .hero-card { width: min(310px, 80%); }
+      .section { padding: 27px 0 43px; }
+      .section-heading { display: block; }
+      .section-heading p { margin-top: 10px; }
+      .figure-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+      .figure-card { min-height: 185px; padding: 10px; }
+      .figure-art { height: 91px; }
+      .squad-wrap { grid-template-columns: 1fr; }
+      .squad-slot { min-height: 120px; }
+      .places-grid { grid-template-columns: 1fr; }
+      .about-strip { align-items: flex-start; }
+      footer { align-items: flex-start; flex-direction: column; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+    }
+  </style>
 </head>
 <body>
-    <h1>Bem-vindo ao TeenyDroid!</h1>
+  <main class="page-shell">
+    <header class="site-header">
+      <a class="wordmark" href="#inicio" aria-label="Teeny Titans, início">
+        <span class="mark">T.</span>
+        <span><strong>TEENY TITANS</strong><small>arquivo de figurinhas</small></span>
+      </a>
+      <div class="header-right">
+        <nav class="main-nav" aria-label="Navegação principal">
+          <a href="#vitrine">Figurinhas</a>
+          <a href="#squad">Squad 3v3</a>
+          <a href="#lugares">Mapas</a>
+        </nav>
+        <label class="header-search"><span aria-hidden="true">⌕</span><input id="globalSearch" type="search" placeholder="Search..." aria-label="Buscar figurinhas" /></label>
+        <span class="profile-dot" aria-hidden="true">✳</span>
+      </div>
+    </header>
+
+    <section class="hero" id="inicio">
+      <div>
+        <div class="eyebrow">Um pequeno arquivo de Jump City</div>
+        <h1>Pequenos heróis.<span>Grandes coleções.</span></h1>
+        <p class="hero-copy">Um catálogo de figurinhas, ideias de esquadrões e lugares para explorar no universo de Teeny Titans. Escolha seus favoritos e monte seu trio. ^_^</p>
+        <div class="hero-meta">
+          <span class="pill"><span class="pill-dot"></span> 100+ figures · TT1 &amp; TT2</span>
+          <a class="text-link" href="#vitrine">Explorar a coleção ↗</a>
+        </div>
+      </div>
+      <div class="hero-art" aria-label="Cartão decorativo de coleção">
+        <div class="hero-card">
+          <div class="hero-card-top"><span>Collection no. 001</span><span>TT / 01—02</span></div>
+          <div class="hero-kaomoji">(ง'̀-'́)ง</div>
+          <div class="hero-card-bottom"><span>Jump City archive</span><span>★ ★ ★</span></div>
+        </div>
+        <div class="hero-sticker sticker-one" aria-hidden="true">✦</div>
+        <div class="hero-sticker sticker-two" aria-hidden="true">♡</div>
+      </div>
+    </section>
+
+    <section class="section" id="vitrine">
+      <div class="section-heading">
+        <div><div class="section-kicker">01 / Coleção</div><h2>Vitrine de figurinhas</h2></div>
+        <p>Toque em uma figurinha para abrir sua ficha. Use os filtros para passear entre os dois jogos.</p>
+      </div>
+      <div class="catalog-controls">
+        <div class="filters" role="group" aria-label="Filtrar por jogo">
+          <button class="filter-btn active" data-filter="Todos" type="button">Todos</button>
+          <button class="filter-btn" data-filter="TT1" type="button">TT1</button>
+          <button class="filter-btn" data-filter="TT2" type="button">TT2</button>
+          <button class="filter-btn" data-filter="Ambos" type="button">Ambos</button>
+        </div>
+        <span class="catalog-count" id="catalogCount" aria-live="polite">8 figurinhas</span>
+      </div>
+      <div class="figure-grid" id="figureGrid"></div>
+      <p class="demo-note">Nota: este é um protótipo visual. Jogos, raridades, habilidades e acessórios são dados demonstrativos; revise e substitua pelo catálogo que você confirmar antes de publicar como informação oficial.</p>
+    </section>
+
+    <section class="section" id="squad">
+      <div class="section-heading">
+        <div><div class="section-kicker">02 / Estratégia</div><h2>Montador de Squad 3v3</h2></div>
+        <p>Escolha até três figurinhas na vitrine. O resumo de sinergia é ilustrativo e serve como rascunho de equipe.</p>
+      </div>
+      <div class="squad-wrap">
+        <div class="squad-board">
+          <div class="squad-slots" id="squadSlots" aria-live="polite"></div>
+          <p class="squad-hint">Dica: abra uma figurinha e escolha “Adicionar ao squad”. Máximo de 3 integrantes.</p>
+        </div>
+        <aside class="synergy-card">
+          <div>
+            <div class="synergy-label">Leitura do esquadrão</div>
+            <h3 id="synergyTitle">Seu trio começa aqui.</h3>
+            <p id="synergyText">Adicione figurinhas para receber um resumo de composição. Sem pressão: até os heróis precisam de um plano. :)</p>
+            <div class="synergy-tags" id="synergyTags"><span class="mini-tag">3 vagas</span><span class="mini-tag">Escolha livre</span></div>
+          </div>
+          <button class="clear-squad" id="clearSquad" type="button">Limpar esquadrão ↗</button>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section" id="lugares">
+      <div class="section-heading">
+        <div><div class="section-kicker">03 / Exploração</div><h2>Mapas &amp; torneios</h2></div>
+        <p>Um pequeno roteiro de lugares conhecidos e pontos de encontro para a sua próxima aventura.</p>
+      </div>
+      <div class="places-grid">
+        <article class="place-card"><div class="place-symbol">⌂</div><div><h3>Jump City</h3><p>O ponto de partida para encontros e novas figurinhas.</p></div><span class="place-type">Cidade</span></article>
+        <article class="place-card"><div class="place-symbol">✧</div><div><h3>Hall of Justice</h3><p>Um marco heroico para colocar no seu mapa.</p></div><span class="place-type">Marco</span></article>
+        <article class="place-card"><div class="place-symbol">◈</div><div><h3>Batcave</h3><p>Um cantinho sombrio para estrategistas e mistérios.</p></div><span class="place-type">Esconderijo</span></article>
+        <article class="place-card"><div class="place-symbol">♜</div><div><h3>Circuito de torneios</h3><p>Monte seu trio e prepare sua próxima disputa.</p></div><span class="place-type">Torneio</span></article>
+      </div>
+      <p class="demo-note">Os textos desta seção são descrições editoriais do protótipo, não um guia de localização ou desbloqueios dentro dos jogos.</p>
+    </section>
+
+    <section class="section" id="sobre">
+      <div class="about-strip">
+        <div><h3>Um arquivo feito por fãs. (•̀ᴗ•́)و</h3><p>Este catálogo é um projeto independente de fãs, sem afiliação ou endosso dos titulares de Teeny Titans. Personagens, nomes e marcas pertencem aos respectivos proprietários.</p></div>
+        <div class="about-mark" aria-hidden="true">✳ ☆ ✳</div>
+      </div>
+    </section>
+
+    <section class="secret-section" aria-label="Uma opção misteriosa">
+      <div class="section-kicker">psst... tem mais uma coisa</div>
+      <h2>Você já explorou tudo?</h2>
+      <p>Existe uma descida completamente desnecessária escondida aqui embaixo.</p>
+      <button class="secret-start" id="startDescent" type="button">Começar a descer ↓</button>
+      <button class="stop-descent" id="stopDescent" type="button">Parar a descida</button>
+      <div id="descent" aria-live="polite"></div>
+      <div class="secret-end" id="secretEnd">
+        <div>
+          <div style="font-size:32px;margin-bottom:12px">(¬‿¬)</div>
+          <h2>ei, psiu, clica em mim!</h2>
+          <p>Você chegou até aqui. Agora a curiosidade é problema seu. :D</p>
+          <a class="secret-link" href="https://simpsonshomer.neocities.org/" target="_blank" rel="noopener noreferrer">ei, psiu, clica em mim! ↗</a>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <span>TEENY TITANS ARCHIVE · feito com carinho ^_^</span>
+      <span><a href="#inicio">Voltar ao topo ↑</a> &nbsp;·&nbsp; Projeto independente de fãs</span>
+    </footer>
+  </main>
+
+  <dialog id="figureModal" aria-labelledby="modalName">
+    <div class="modal-inner" id="modalContent"></div>
+  </dialog>
+
+  <script>
+    // Dados demonstrativos: substitua por informações confirmadas e sprites próprios.
+    const figures = [
+      { id: 1, name: 'Robin', game: 'TT1', role: 'Líder tático', rarity: 'Raro · exemplo', emoji: '★', color: '#fae8e7', ink: '#b94d50', skills: ['Plano de equipe', 'Ataque coordenado'], team: 'Liderança', repaint: 'Espaço para repinturas e acessórios confirmados do TT2.' },
+      { id: 2, name: 'Ravena', game: 'Ambos', role: 'Controle', rarity: 'Épico · exemplo', emoji: '☾', color: '#eeeafa', ink: '#7761ad', skills: ['Campo místico', 'Proteção sombria'], team: 'Controle', repaint: 'Espaço para repinturas e acessórios confirmados do TT2.' },
+      { id: 3, name: 'Mutano', game: 'TT1', role: 'Versátil', rarity: 'Incomum · exemplo', emoji: '♧', color: '#e8f3e9', ink: '#538c66', skills: ['Mudança de forma', 'Adaptação'], team: 'Versatilidade', repaint: 'Espaço para repinturas e acessórios confirmados do TT2.' },
+      { id: 4, name: 'Estelar', game: 'Ambos', role: 'Energia', rarity: 'Raro · exemplo', emoji: '✦', color: '#fff0e3', ink: '#c47c3f', skills: ['Rajada estelar', 'Impulso solar'], team: 'Energia', repaint: 'Espaço para repinturas e acessórios confirmados do TT2.' },
+      { id: 5, name: 'Ciborgue', game: 'TT2', role: 'Defesa', rarity: 'Raro · exemplo', emoji: '⬡', color: '#e7f0fa', ink: '#527eac', skills: ['Blindagem', 'Suporte tecnológico'], team: 'Defesa', repaint: 'Espaço para repinturas e acessórios confirmados do TT2.' },
+      { id: 6, name: 'Jinx', game: 'TT2', role: 'Sorte & controle', rarity: 'Épico · exemplo', emoji: '♠', color: '#f0eaf7', ink: '#8764a8', skills: [' azar de demonstração', 'Controle de campo'], team: 'Controle', repaint: 'Espaço para repinturas e acessórios confirmados do TT2.' },
+      { id: 7, name: 'Gizmo', game: 'TT2', role: 'Tecnologia', rarity: 'Incomum · exemplo', emoji: '⚙', color: '#eaf0f3', ink: '#687e8c', skills: ['Gadget surpresa', 'Suporte mecânico'], team: 'Tecnologia', repaint: 'Espaço para repinturas e acessórios confirmados do TT2.' },
+      { id: 8, name: 'Terra', game: 'Ambos', role: 'Terreno', rarity: 'Épico · exemplo', emoji: '◆', color: '#f4eee6', ink: '#9b7954', skills: ['Barreira rochosa', 'Controle de terreno'], team: 'Controle', repaint: 'Espaço para repinturas e acessórios confirmados do TT2.' }
+    ];
+
+    let activeFilter = 'Todos';
+    let searchTerm = '';
+    let squad = [];
+    const grid = document.getElementById('figureGrid');
+    const modal = document.getElementById('figureModal');
+    const modalContent = document.getElementById('modalContent');
+
+    function visibleFigures() {
+      return figures.filter(fig => {
+        const matchesFilter = activeFilter === 'Todos' || fig.game === activeFilter || (activeFilter === 'Ambos' && fig.game === 'Ambos');
+        const matchesSearch = `${fig.name} ${fig.role} ${fig.game} ${fig.team}`.toLowerCase().includes(searchTerm.toLowerCase());
+        return matchesFilter && matchesSearch;
+      });
+    }
+
+    function renderFigures() {
+      const shown = visibleFigures();
+      document.getElementById('catalogCount').textContent = `${shown.length} ${shown.length === 1 ? 'figurinha' : 'figurinhas'}`;
+      if (!shown.length) {
+        grid.innerHTML = '<div class="empty-state">Nenhuma figurinha encontrada. Tente outro nome ou filtro. (・・;)</div>';
+        return;
+      }
+      grid.innerHTML = shown.map(fig => `
+        <button class="figure-card" type="button" data-id="${fig.id}" aria-label="Abrir ficha de ${fig.name}">
+          <div class="figure-top"><span>${fig.game}</span><span>FIG. 0${fig.id}</span></div>
+          <div class="figure-art" style="background:${fig.color};color:${fig.ink}">${fig.emoji}</div>
+          <div class="figure-name">${fig.name}</div>
+          <div class="figure-sub"><span class="rarity-dot" style="background:${fig.ink}"></span>${fig.rarity}</div>
+        </button>`).join('');
+    }
+
+    function openFigure(id) {
+      const fig = figures.find(item => item.id === Number(id));
+      if (!fig) return;
+      modalContent.innerHTML = `
+        <div class="modal-head">
+          <div><div class="section-kicker">${fig.game} / Figurinha 0${fig.id}</div><h3 id="modalName">${fig.name}</h3><div class="modal-muted">${fig.role}</div></div>
+          <button class="modal-close" type="button" aria-label="Fechar">×</button>
+        </div>
+        <div class="modal-art" style="background:${fig.color};color:${fig.ink}">${fig.emoji}</div>
+        <div class="detail-grid">
+          <div class="detail-box"><small>Raridade</small><strong>${fig.rarity}</strong></div>
+          <div class="detail-box"><small>Time 3v3 / perfil</small><strong>${fig.team}</strong></div>
+        </div>
+        <div class="detail-box"><small>Habilidades (dados de exemplo)</small><div class="skill-list">${fig.skills.map(skill => `<span class="mini-tag">${skill}</span>`).join('')}</div></div>
+        <div class="detail-box" style="margin-top:9px"><small>Repinturas &amp; acessórios · TT2</small><strong>${fig.repaint}</strong></div>
+        <button class="modal-action" type="button" data-add="${fig.id}">Adicionar ao squad 3v3 +</button>`;
+      modal.showModal();
+    }
+
+    grid.addEventListener('click', event => {
+      const card = event.target.closest('[data-id]');
+      if (card) openFigure(card.dataset.id);
+    });
+    modal.addEventListener('click', event => {
+      if (event.target === modal || event.target.closest('.modal-close')) modal.close();
+      const addButton = event.target.closest('[data-add]');
+      if (addButton) {
+        addToSquad(Number(addButton.dataset.add));
+        modal.close();
+        document.getElementById('squad').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+    document.querySelectorAll('.filter-btn').forEach(button => {
+      button.addEventListener('click', () => {
+        activeFilter = button.dataset.filter;
+        document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.toggle('active', btn === button));
+        renderFigures();
+      });
+    });
+    document.getElementById('globalSearch').addEventListener('input', event => {
+      searchTerm = event.target.value.trim();
+      renderFigures();
+      if (location.hash !== '#vitrine' && searchTerm) history.replaceState(null, '', '#vitrine');
+    });
+
+    function addToSquad(id) {
+      if (squad.some(fig => fig.id === id)) return;
+      if (squad.length >= 3) {
+        document.getElementById('synergyTitle').textContent = 'O squad está completo!';
+        document.getElementById('synergyText').textContent = 'Seu trio já tem três integrantes. Remova alguém para abrir uma vaga.';
+        return;
+      }
+      const fig = figures.find(item => item.id === id);
+      if (fig) squad.push(fig);
+      renderSquad();
+    }
+    function removeFromSquad(id) { squad = squad.filter(fig => fig.id !== id); renderSquad(); }
+    function renderSquad() {
+      const slots = document.getElementById('squadSlots');
+      slots.innerHTML = [0,1,2].map(index => {
+        const fig = squad[index];
+        return fig ? `<div class="squad-slot filled"><div class="slot-emoji" style="color:${fig.ink}">${fig.emoji}</div><div class="slot-name">${fig.name}</div><button class="remove-slot" type="button" data-remove="${fig.id}">Remover ×</button></div>`
+          : `<div class="squad-slot"><div class="slot-emoji">＋</div><div class="slot-name">Vaga ${index + 1}</div><span style="font-size:9px">Escolha uma figurinha</span></div>`;
+      }).join('');
+      slots.querySelectorAll('[data-remove]').forEach(button => button.addEventListener('click', () => removeFromSquad(Number(button.dataset.remove))));
+      const title = document.getElementById('synergyTitle');
+      const text = document.getElementById('synergyText');
+      const tags = document.getElementById('synergyTags');
+      if (!squad.length) {
+        title.textContent = 'Seu trio começa aqui.';
+        text.textContent = 'Adicione figurinhas para receber um resumo de composição. Sem pressão: até os heróis precisam de um plano. :)';
+        tags.innerHTML = '<span class="mini-tag">3 vagas</span><span class="mini-tag">Escolha livre</span>';
+        return;
+      }
+      const roles = [...new Set(squad.map(fig => fig.team))];
+      const count = squad.length;
+      title.textContent = count === 3 ? (roles.length === 3 ? 'Trio bem diversificado.' : 'Trio com foco definido.') : `${count} de 3 integrantes.`;
+      text.textContent = count < 3
+        ? 'Ainda há espaço no time. Adicione mais uma figurinha para completar o squad.'
+        : roles.length === 3
+          ? 'Seu trio reúne perfis diferentes. É uma composição variada para experimentar.'
+          : 'Seu trio concentra perfis parecidos. Pode ser uma escolha temática ou uma estratégia de foco.';
+      tags.innerHTML = roles.map(role => `<span class="mini-tag">${role}</span>`).join('') + `<span class="mini-tag">${count}/3 selecionados</span>`;
+    }
+    document.getElementById('clearSquad').addEventListener('click', () => { squad = []; renderSquad(); });
+
+    // A descida secreta é finita de propósito: longa o bastante para a piada, sem travar o navegador.
+    const descent = document.getElementById('descent');
+    const startDescent = document.getElementById('startDescent');
+    const stopDescent = document.getElementById('stopDescent');
+    const secretEnd = document.getElementById('secretEnd');
+    let descentTimer = null;
+    let floorIndex = 0;
+    const floorCount = 22;
+    const floorLines = [
+      'Você continua descendo...', 'Ainda tem mais chão.', 'Quase lá? Talvez não.', 'O elevador está de férias.',
+      'Alguém viu o fim da página?', 'Isso aqui já virou um side quest.', 'Respira. Desce mais um pouquinho.',
+      'O departamento de páginas longas agradece.', 'Estamos oficialmente muito embaixo.', 'Você desbloqueou: persistência.'
+    ];
+    function addFloor() {
+      floorIndex++;
+      const floor = document.createElement('div');
+      floor.className = 'descent-floor';
+      const line = floorLines[(floorIndex - 1) % floorLines.length];
+      floor.innerHTML = `<span><b>ANDA R ${String(floorIndex).padStart(2, '0')}</b>${line} &nbsp; ^_^</span>`;
+      descent.appendChild(floor);
+      if (floorIndex === floorCount) {
+        clearInterval(descentTimer);
+        descentTimer = null;
+        stopDescent.style.display = 'none';
+        secretEnd.style.display = 'grid';
+        setTimeout(() => secretEnd.scrollIntoView({ behavior: 'smooth', block: 'center' }), 180);
+      } else {
+        floor.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+    startDescent.addEventListener('click', () => {
+      if (descentTimer) return;
+      if (floorIndex >= floorCount) {
+        descent.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
+      descent.style.display = 'block';
+      startDescent.textContent = 'A descida começou... ↓';
+      startDescent.disabled = true;
+      stopDescent.style.display = 'inline-block';
+      addFloor();
+      descentTimer = setInterval(addFloor, 520);
+    });
+    stopDescent.addEventListener('click', () => {
+      clearInterval(descentTimer);
+      descentTimer = null;
+      startDescent.disabled = false;
+      startDescent.textContent = 'Continuar descendo ↓';
+      stopDescent.style.display = 'none';
+    });
+
+    renderFigures();
+    renderSquad();
+  </script>
 </body>
 </html>
